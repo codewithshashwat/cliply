@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="home-header">
+    <h1>Welcome to Cliply</h1>
+    {% if user.is_authenticated %}
+        <p>Manage your bookmarks efficiently</p>
+    {% else %}
+        <p>Your personal bookmark manager</p>
+        <div class="cta-buttons">
+            <a href="{% url 'login' %}" class="btn">Login</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary">Sign Up</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if user.is_authenticated %}
+    <div class="dashboard">
+        <div class="categories-sidebar">
+            <h2>Categories</h2>
+            <div class="category-list">
+                {% for category in categories %}
+                    <div class="category-card">
+                        <h3>{{ category.name }}</h3>
+                        <p>{{ category.bookmark_count }} bookmarks</p>
+                        <a href="{% url 'bookmark_list' %}?category={{ category.id }}" class="btn btn-small">View</a>
+                    </div>
+                {% empty %}
+                    <p>No categories yet. <a href="{% url 'category_create' %}">Create one</a></p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="recent-bookmarks">
+            <h2>Recent Bookmarks</h2>
+            <div class="bookmark-list">
+                {% for bookmark in bookmarks|slice:":6" %}
+                    <div class="bookmark-card">
+                        <h3>{{ bookmark.title }}</h3>
+                        <p class="bookmark-url">{{ bookmark.url|truncatechars:40 }}</p>
+                        <p class="bookmark-description">{{ bookmark.description|truncatechars:100 }}</p>
+                        <div class="bookmark-meta">
+                            <span class="category">{{ bookmark.category.name }}</span>
+                            <span class="date">{{ bookmark.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="bookmark-actions">
+                            <a href="{{ bookmark.url }}" target="_blank" class="btn btn-small">Visit</a>
+                            <a href="{% url 'bookmark_update' bookmark.pk %}" class="btn btn-small btn-secondary">Edit</a>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No bookmarks yet. <a href="{% url 'bookmark_create' %}">Add one</a></p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

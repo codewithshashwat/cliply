@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bookmark-header">
+    <h1>My Bookmarks</h1>
+    <a href="{% url 'bookmark_create' %}" class="btn">Add New Bookmark</a>
+</div>
+
+<div class="bookmark-container">
+    <div class="bookmark-filters">
+        <h3>Categories</h3>
+        <div class="category-filter-list">
+            <a href="{% url 'bookmark_list' %}" class="category-filter {% if not request.GET.category %}active{% endif %}">
+                All
+            </a>
+            {% for category in user.categories.all %}
+                <a href="{% url 'bookmark_list' %}?category={{ category.id }}" 
+                   class="category-filter {% if request.GET.category|add:'0' == category.id %}active{% endif %}">
+                    {{ category.name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bookmark-list">
+        {% for bookmark in bookmarks %}
+            <div class="bookmark-card">
+                <button class="favorite-btn" data-bookmark-id="{{ bookmark.pk }}">
+                    <i class="{% if bookmark.favorite %}fas{% else %}far{% endif %} fa-star"></i>
+                </button>
+                <h3>{{ bookmark.title }}</h3>
+                <p class="bookmark-url">
+                    <a href="{{ bookmark.url }}" target="_blank">{{ bookmark.url|truncatechars:50 }}</a>
+                </p>
+                {% if bookmark.description %}
+                    <p class="bookmark-description">{{ bookmark.description|truncatechars:150 }}</p>
+                {% endif %}
+                <div class="bookmark-meta">
+                    <span class="category">{{ bookmark.category.name }}</span>
+                    <span class="date">Added {{ bookmark.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="bookmark-actions">
+                    <a href="{{ bookmark.url }}" target="_blank" class="btn btn-small">Visit</a>
+                    <a href="{% url 'bookmark_update' bookmark.pk %}" class="btn btn-small btn-secondary">Edit</a>
+                    <a href="{% url 'bookmark_delete' bookmark.pk %}" class="btn btn-small btn-danger">Delete</a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <p>You haven't added any bookmarks yet.</p>
+                <a href="{% url 'bookmark_create' %}" class="btn">Add Your First Bookmark</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
